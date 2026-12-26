@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="theme-color" content="#0d0b09" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="description"
+      content="NFC 卡面 AR 体验：用摄像头扫描整张卡片，雪花从四周汇聚成动态卡面，并以 6DoF 立体姿态贴合呈现。"
+    />
+    <title>卡面 AR · 让卡面动起来</title>
+    <style>#loader-layer{z-index:90;color:#f7f0e4;background:#080706;font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,PingFang SC,Microsoft YaHei,sans-serif;position:fixed;top:0;bottom:0;left:0;right:0}#loader-layer[hidden]{display:none!important}</style>
+    <script type="module" crossorigin src="./assets/index-B7e6FAuR.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-AIpKa8Ys.css">
+  </head>
+  <body>
+    <div id="app" data-state="landing" data-source="none" data-rotate-gate="false">
+      <!-- Live background: camera or chosen photo -->
+      <div class="camera-layer" aria-hidden="true">
+        <video id="camera-video" class="camera-video" playsinline muted autoplay></video>
+        <img id="photo-feed" class="photo-feed" alt="" />
+        <canvas id="ar-canvas" class="ar-canvas"></canvas>
+        <div class="camera-vignette"></div>
+      </div>
+
+      <!-- Landing -->
+      <section class="landing" aria-labelledby="landing-title">
+        <header class="landing__top">
+          <div class="brand">
+            <span class="brand__mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 21.4 12 12 21.4 2.6 12 12 2.6Z" stroke="currentColor" stroke-width="1.3"/><path d="M12 7.4 16.6 12 12 16.6 7.4 12 12 7.4Z" fill="currentColor"/></svg>
+            </span>
+            <span class="brand__text">CARD <em>AR</em></span>
+          </div>
+          <span class="landing__tag">NFC 幻境卡面</span>
+        </header>
+
+        <div class="landing__main">
+          <div class="preview" aria-hidden="true">
+            <div class="preview__halo"></div>
+            <div class="preview__orbit preview__orbit--a"></div>
+            <div class="preview__orbit preview__orbit--b"></div>
+            <div class="preview__float">
+              <div class="preview__card">
+                <div class="preview__edge"></div>
+                <img class="preview__image" src="./media/card-poster.jpg" alt="" draggable="false" />
+                <div class="preview__rim"></div>
+                <div class="preview__glass"></div>
+              </div>
+            </div>
+            <span class="preview__spark preview__spark--1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M12 2.8v18.4M3.9 7.2l16.2 9.6M20.1 7.2 3.9 16.8"/><path d="M12 6.1 9.9 4.5M12 6.1l2.1-1.6M12 17.9l-2.1 1.6M12 17.9l2.1 1.6M6.7 9.1l-2.3.4M6.7 9.1 6 6.7M17.3 14.9l2.3-.4M17.3 14.9l.7 2.4M17.3 9.1l2.3.4M17.3 9.1l.7-2.4M6.7 14.9l-2.3-.4M6.7 14.9l-.7 2.4"/></svg>
+            </span>
+            <span class="preview__spark preview__spark--2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M12 2.8v18.4M3.9 7.2l16.2 9.6M20.1 7.2 3.9 16.8"/><path d="M12 6.1 9.9 4.5M12 6.1l2.1-1.6M12 17.9l-2.1 1.6M12 17.9l2.1 1.6M6.7 9.1l-2.3.4M6.7 9.1 6 6.7M17.3 14.9l2.3-.4M17.3 14.9l.7 2.4M17.3 9.1l2.3.4M17.3 9.1l.7-2.4M6.7 14.9l-2.3-.4M6.7 14.9l-.7 2.4"/></svg>
+            </span>
+            <span class="preview__spark preview__spark--3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M12 2.8v18.4M3.9 7.2l16.2 9.6M20.1 7.2 3.9 16.8"/><path d="M12 6.1 9.9 4.5M12 6.1l2.1-1.6M12 17.9l-2.1 1.6M12 17.9l2.1 1.6M6.7 9.1l-2.3.4M6.7 9.1 6 6.7M17.3 14.9l2.3-.4M17.3 14.9l.7 2.4M17.3 9.1l2.3.4M17.3 9.1l.7-2.4M6.7 14.9l-2.3-.4M6.7 14.9l-.7 2.4"/></svg>
+            </span>
+            <span class="preview__spark preview__spark--4">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M12 2.8v18.4M3.9 7.2l16.2 9.6M20.1 7.2 3.9 16.8"/><path d="M12 6.1 9.9 4.5M12 6.1l2.1-1.6M12 17.9l-2.1 1.6M12 17.9l2.1 1.6M6.7 9.1l-2.3.4M6.7 9.1 6 6.7M17.3 14.9l2.3-.4M17.3 14.9l.7 2.4M17.3 9.1l2.3.4M17.3 9.1l.7-2.4M6.7 14.9l-2.3-.4M6.7 14.9l-.7 2.4"/></svg>
+            </span>
+            <span class="preview__spark preview__spark--5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M12 2.8v18.4M3.9 7.2l16.2 9.6M20.1 7.2 3.9 16.8"/><path d="M12 6.1 9.9 4.5M12 6.1l2.1-1.6M12 17.9l-2.1 1.6M12 17.9l2.1 1.6M6.7 9.1l-2.3.4M6.7 9.1 6 6.7M17.3 14.9l2.3-.4M17.3 14.9l.7 2.4M17.3 9.1l2.3.4M17.3 9.1l.7-2.4M6.7 14.9l-2.3-.4M6.7 14.9l-.7 2.4"/></svg>
+            </span>
+          </div>
+
+          <div class="landing__copy">
+            <p class="eyebrow">IMMERSIVE CARD · 6DOF AR</p>
+            <h1 id="landing-title">让卡面，<br /><em>动起来。</em></h1>
+            <p class="lede">用摄像头对准整张卡片，<br class="only-portrait" />看雪花从四周汇聚，<br class="only-portrait" />把平面唤醒成会呼吸的立体幻境。</p>
+            <div class="landing__cta">
+              <button id="start-btn" class="btn btn--primary" type="button">
+                <span class="btn__label">开始体验</span>
+                <span class="btn__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </button>
+              <button id="photo-btn-landing" class="text-btn" type="button">无法使用相机？用照片体验</button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="landing__foot">
+          <span>无需下载</span>
+          <i aria-hidden="true"></i>
+          <span>画面仅在本机处理</span>
+          <i aria-hidden="true"></i>
+          <span>推荐 Chrome / Firefox</span>
+        </footer>
+      </section>
+
+      <!-- Scanner HUD -->
+      <section class="scanner" aria-live="polite">
+        <div class="scanner__focus">
+          <div class="guide" aria-hidden="true">
+            <span class="guide__corner guide__corner--tl"></span>
+            <span class="guide__corner guide__corner--tr"></span>
+            <span class="guide__corner guide__corner--br"></span>
+            <span class="guide__corner guide__corner--bl"></span>
+            <span class="guide__sweep"></span>
+          </div>
+        </div>
+        <div class="scanner__copy">
+          <div class="status-chip"><span class="status-chip__dot"></span><span id="scan-status">正在寻找卡面…</span></div>
+          <h2>将整张卡面对准镜头</h2>
+          <p id="scan-hint">让卡片四边完整入镜，保持画面稳定</p>
+        </div>
+        <div class="scanner__actions">
+          <button id="photo-btn-scan" class="ghost-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="14" rx="2.4" stroke="currentColor" stroke-width="1.5"/><circle cx="8.6" cy="10" r="1.6" fill="currentColor"/><path d="m4.6 17 4.7-4.1 3.1 2.7 2.9-2.4 4.1 3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>使用照片体验</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Chrome shown while scanning / locked -->
+      <header class="topbar">
+        <div class="brand brand--small">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 21.4 12 12 21.4 2.6 12 12 2.6Z" stroke="currentColor" stroke-width="1.3"/><path d="M12 7.4 16.6 12 12 16.6 7.4 12 12 7.4Z" fill="currentColor"/></svg>
+          </span>
+          <span class="brand__text">CARD <em>AR</em></span>
+        </div>
+        <div class="topbar__actions">
+          <button id="sound-btn" class="pill-btn sound-btn" type="button" aria-pressed="false" aria-label="开启声音">
+            <span class="sound-btn__icon sound-btn__icon--off" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.6v4.8h3.4L12 18.4V5.6L7.4 9.6H4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m15.4 9.6 4.8 4.8m0-4.8-4.8 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <span class="sound-btn__icon sound-btn__icon--on" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.6v4.8h3.4L12 18.4V5.6L7.4 9.6H4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M15.4 9.1a4.2 4.2 0 0 1 0 5.8m2.5-8.4a7.6 7.6 0 0 1 0 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <span class="sound-btn__label">声音 关</span>
+          </button>
+          <button id="home-btn" class="round-btn" type="button" aria-label="退出体验">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Locked-state micro UI -->
+      <div id="lock-toast" class="lock-toast" role="status" aria-live="polite">
+        <span class="lock-toast__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m5.5 12.6 4 4 9-9.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>卡面已唤醒</span>
+      </div>
+
+      <div id="lost-pill" class="lost-pill" role="status" aria-live="polite">
+        <span class="lost-pill__dot" aria-hidden="true"></span>
+        <span>请保持整张卡面在画面内</span>
+      </div>
+
+      <!-- Landscape-mode gate (portrait devices) -->
+      <section id="rotate-gate" class="rotate-gate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" aria-hidden="true">
+        <div class="rotate-gate__glow" aria-hidden="true"></div>
+        <div class="rotate-gate__inner">
+          <div class="rotate-gate__icon" aria-hidden="true">
+            <svg viewBox="0 0 140 140" fill="none">
+              <circle cx="70" cy="70" r="55" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="3 8" class="rotate-gate__ring"/>
+              <g class="rotate-gate__phone">
+                <rect x="32" y="47" width="76" height="46" rx="10" stroke="currentColor" stroke-width="2.2"/>
+                <rect x="38" y="52.5" width="64" height="35" rx="6" stroke="currentColor" stroke-opacity="0.38" stroke-width="1"/>
+                <g transform="translate(70 70)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M0-10V10M-8.7-5 8.7 5M8.7-5-8.7 5"/>
+                  <path d="M0-5.6-2.4-7.5M0-5.6 2.4-7.5M0 5.6-2.4 7.5M0 5.6 2.4 7.5" stroke-width="1.2"/>
+                </g>
+                <path d="M54 88h32" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+              </g>
+              <path d="M18 56a55 55 0 0 1 15-27" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="m15 46 3.4 10 10-3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M122 84a55 55 0 0 1-15 27" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="m125 94-3.4-10-10 3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="eyebrow">LANDSCAPE MODE</p>
+          <h2 id="rotate-title">请横屏使用</h2>
+          <p class="rotate-gate__text">将手机横过来，获得完整的卡面 AR 体验<br />旋转后会自动进入</p>
+          <button id="rotate-continue" class="rotate-gate__skip" type="button">仍然竖屏继续</button>
+        </div>
+      </section>
+
+      <!-- Error dialog (camera permission / device specific) -->
+      <div class="error-layer" role="alertdialog" aria-modal="true" aria-labelledby="error-title" aria-describedby="error-message">
+        <div class="error-card">
+          <div class="error-card__glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3.2" y="6.4" width="17.6" height="13.2" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.5"/><path d="M7.6 6.4 9 4.2h6l1.4 2.2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m4.4 4.4 15.2 15.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <p class="eyebrow">提示</p>
+          <h2 id="error-title">暂时无法启动摄像头</h2>
+          <p id="error-message"></p>
+          <div class="error-card__actions">
+            <button id="error-retry" class="btn btn--primary" type="button">重试</button>
+            <button id="error-photo" class="btn btn--secondary" type="button">用照片体验</button>
+            <button id="error-home" class="btn btn--text" type="button">返回首页</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Debug HUD (?debug=1) -->
+      <aside id="debug-panel" class="debug-panel" hidden>
+        <div class="debug-panel__head">
+          <strong>6DoF DEBUG</strong>
+          <span id="debug-fps">-- fps</span>
+        </div>
+        <pre id="debug-text">waiting…</pre>
+        <div class="debug-panel__actions">
+          <button id="debug-replay" type="button">重播入场</button>
+          <button id="debug-axes" type="button">坐标轴</button>
+          <button id="debug-skip" type="button">跳过入场</button>
+        </div>
+      </aside>
+
+      <!-- Loading / failure layer -->
+      <section id="loader-layer" class="loader-layer" role="status" aria-live="polite" aria-label="加载进度">
+        <div class="loader__aurora" aria-hidden="true"></div>
+        <div class="loader__inner">
+          <div class="loader__top">
+            <div class="brand brand--small">
+              <span class="brand__mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 21.4 12 12 21.4 2.6 12 12 2.6Z" stroke="currentColor" stroke-width="1.3"/><path d="M12 7.4 16.6 12 12 16.6 7.4 12 12 7.4Z" fill="currentColor"/></svg>
+              </span>
+              <span class="brand__text">CARD <em>AR</em></span>
+            </div>
+          </div>
+
+          <div class="loader__ice" id="loader-snow" aria-hidden="true">
+            <span class="loader__ice-halo"></span>
+            <svg class="loader__flake" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-linecap="round">
+              <defs>
+                <g id="snow-arm">
+                  <path d="M60 11v98" stroke-width="2.5"/>
+                  <path d="M60 25 49 15.5M60 25l11-9.5M60 43l-7-6M60 43l7-6M60 77l-11 10.5M60 77l11 10.5M60 95l-7-6M60 95l7-6" stroke-width="1.9"/>
+                  <path d="M60 57l-4.5-5.5M60 57l4.5-5.5M60 63l-4.5 5.5M60 63l4.5 5.5" stroke-width="1.5" opacity="0.8"/>
+                </g>
+              </defs>
+              <use href="#snow-arm"/>
+              <use href="#snow-arm" transform="rotate(60 60 60)"/>
+              <use href="#snow-arm" transform="rotate(120 60 60)"/>
+              <circle cx="60" cy="60" r="4.4" fill="currentColor" stroke="none"/>
+              <circle cx="60" cy="60" r="10" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2"/>
+            </svg>
+            <i class="loader__mote loader__mote--1"></i>
+            <i class="loader__mote loader__mote--2"></i>
+            <i class="loader__mote loader__mote--3"></i>
+            <i class="loader__mote loader__mote--4"></i>
+          </div>
+
+          <div class="loader__body" id="loader-body">
+            <p class="eyebrow">LOADING EXPERIENCE</p>
+            <div class="loader__bar" id="loader-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <i id="loader-fill"></i>
+            </div>
+            <div class="loader__meta">
+              <span id="loader-phase">正在加载体验…</span>
+              <strong id="loader-percent">0%</strong>
+            </div>
+            <p class="loader__hint" id="loader-hint">正在准备识别数据与卡面视频</p>
+          </div>
+
+          <div class="loader__error" id="loader-error" hidden>
+            <div class="loader__error-icon" aria-hidden="true">!</div>
+            <h2 id="loader-error-title">加载失败</h2>
+            <p id="loader-error-message"></p>
+            <div class="loader__browsers" aria-label="推荐浏览器">
+              <span class="browser-chip"><i class="browser-dot browser-dot--chrome" aria-hidden="true"></i>Google Chrome</span>
+              <span class="browser-chip"><i class="browser-dot browser-dot--firefox" aria-hidden="true"></i>Firefox</span>
+            </div>
+            <p class="loader__browsers-note">推荐使用谷歌浏览器或火狐浏览器</p>
+            <div class="loader__error-actions">
+              <button id="loader-retry" class="btn btn--primary" type="button">重新加载</button>
+              <button id="loader-home" class="btn btn--text" type="button">返回首页</button>
+            </div>
+          </div>
+        </div>
+        <p class="loader__foot" id="loader-foot">推荐使用最新版 Google Chrome / Firefox 浏览器</p>
+      </section>
+
+      <!-- Hidden runtime media -->
+      <video id="card-video" class="card-video" playsinline loop muted preload="auto" aria-hidden="true"></video>
+      <input id="photo-input" class="visually-hidden" type="file" accept="image/*" tabindex="-1" aria-hidden="true" />
+    </div>
+
+    <noscript>
+      <div class="noscript">此体验需要启用 JavaScript 才能运行。推荐使用最新版 Google Chrome 或 Firefox 浏览器。</div>
+    </noscript>
+    <script>
+      // Last-resort boot fallback: if the JS bundle itself cannot load, show a
+      // browser recommendation instead of leaving the static loader forever.
+      window.__CARD_AR_LOAD_DEADLINE__ = window.setTimeout(function () {
+        var loader = document.getElementById('loader-layer')
+        if (!loader || loader.hidden || loader.dataset.booted === 'true' || loader.classList.contains('is-error')) return
+        loader.classList.add('is-error')
+        var body = document.getElementById('loader-body')
+        if (body) body.hidden = true
+        var snow = document.getElementById('loader-snow')
+        if (snow) snow.hidden = true
+        var error = document.getElementById('loader-error')
+        if (error) error.hidden = false
+        var message = document.getElementById('loader-error-message')
+        if (message) {
+          message.textContent = '页面资源未能成功加载，请检查网络连接后重新加载。推荐使用最新版 Google Chrome（谷歌浏览器）或 Firefox（火狐浏览器）访问。'
+        }
+        var foot = document.getElementById('loader-foot')
+        if (foot) foot.hidden = true
+        var retry = document.getElementById('loader-retry')
+        if (retry) retry.onclick = function () { location.reload() }
+        var home = document.getElementById('loader-home')
+        if (home) home.hidden = true
+      }, 15000)
+    </script>
+  </body>
+</html>
